@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,7 @@ interface DayPickerDialogProps {
 }
 
 export function DayPickerDialog({ open, onOpenChange, onApply }: DayPickerDialogProps) {
+  const { t } = useTranslation();
   const [dayOfMonth, setDayOfMonth] = useState<number>(1);
   const [allJobs, setAllJobs] = useState<any[]>([]);
 
@@ -70,21 +72,21 @@ export function DayPickerDialog({ open, onOpenChange, onApply }: DayPickerDialog
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[380px]">
         <DialogHeader>
-          <DialogTitle className="text-base">Select Day of Month</DialogTitle>
+          <DialogTitle className="text-base">{t('calendar.select_day')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3 py-3">
           {/* Calendar Preview */}
           <div className="rounded-lg border border-border bg-secondary/30 p-3">
             <div className="mb-2 text-center text-xs font-medium text-muted-foreground">
-              Visual Demo
+              {t('calendar.visual_demo')}
             </div>
             <div className="grid grid-cols-7 gap-0.5">
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
+              {(t('calendar.weekdays', { returnObjects: true }) as string[]).map((day, idx) => (
                 <div
                   key={idx}
                   className="text-center text-[10px] font-medium text-muted-foreground py-0.5"
                 >
-                  {day}
+                  {day.charAt(0)}
                 </div>
               ))}
               {(() => {
@@ -125,7 +127,7 @@ export function DayPickerDialog({ open, onOpenChange, onApply }: DayPickerDialog
           {/* Manual Input */}
           <div className="space-y-1.5">
             <Label htmlFor="dayOfMonth" className="text-xs">
-              Day of Month (1-31)
+              {t('calendar.day_of_month')}
             </Label>
             <div className="flex items-center gap-1">
               <Button
@@ -182,7 +184,7 @@ export function DayPickerDialog({ open, onOpenChange, onApply }: DayPickerDialog
         </div>
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} size="sm">
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             type="button"
@@ -192,7 +194,7 @@ export function DayPickerDialog({ open, onOpenChange, onApply }: DayPickerDialog
             }}
             size="sm"
           >
-            Apply
+            {t('common.apply')}
           </Button>
         </DialogFooter>
       </DialogContent>

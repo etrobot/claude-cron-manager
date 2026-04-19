@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
   Clock,
@@ -22,6 +23,7 @@ const navItems = [
 ];
 
 export function Sidebar() {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(() => {
     const saved = localStorage.getItem("sidebar-collapsed");
     return saved === "true";
@@ -72,11 +74,11 @@ export function Sidebar() {
                 )
               }
               end={item.path === "/"}
-              title={collapsed ? item.key.charAt(0).toUpperCase() + item.key.slice(1) : undefined}
+              title={collapsed ? t(`nav.${item.key}`) : undefined}
             >
               <item.icon className="h-4 w-4 shrink-0" />
               {!collapsed && (
-                <span>{item.key.charAt(0).toUpperCase() + item.key.slice(1)}</span>
+                <span>{t(`nav.${item.key}`)}</span>
               )}
             </NavLink>
           ))}

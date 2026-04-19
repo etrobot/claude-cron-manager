@@ -13,8 +13,10 @@
     "enabled": "Enabled",
     "disabled": "Disabled",
     "apply": "Apply",
+    "confirm": "Confirm",
     "search": "Search...",
-    "toggle_theme": "Toggle Theme"
+    "toggle_theme": "Toggle Theme",
+    "next_run_prefix": "Next: "
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -48,7 +50,13 @@
     "terminal_title": "Disable Terminal Title",
     "save_success": "Settings saved successfully",
     "save_error": "Failed to save settings",
-    "load_error": "Failed to load settings"
+    "load_error": "Failed to load settings",
+    "subtitle": "Configure your application preferences",
+    "skip_dangerous_desc": "Skip confirmation for potentially destructive commands",
+    "tool_search_desc": "Allow the model to search for available tools",
+    "attribution_desc": "Enable Claude Code attribution header",
+    "nonessential_desc": "Disable non-essential background traffic",
+    "terminal_title_desc": "Disable terminal title updates"
   },
   "jobs": {
     "title": "Jobs",
@@ -74,7 +82,14 @@
     "use_claude": "Claude --dangerously-skip-permissions",
     "prompt_placeholder": "Enter your prompt",
     "command_placeholder": "Command to execute",
-    "browse_directory": "Select working directory"
+    "browse_directory": "Select working directory",
+    "every_minute": "Every minute",
+    "every_15_minutes": "Every 15 minutes",
+    "hourly": "Hourly",
+    "every_6_hours": "Every 6 hours",
+    "command_preview": "Command Preview:",
+    "no_models": "No models configured in settings",
+    "command_not_found": "Command not found"
   },
   "calendar": {
     "weekdays": [
@@ -90,7 +105,8 @@
     "day": "Day {{value}}",
     "last": "Last {{value}}",
     "select_day": "Select Day of Month",
-    "day_of_month": "Day of Month (1-31)"
+    "day_of_month": "Day of Month (1-31)",
+    "visual_demo": "Visual Demo"
   },
   "skills": {
     "search_placeholder": "Search installed skills...",

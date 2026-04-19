@@ -13,13 +13,6 @@ interface CronExpressionSectionProps {
   onShowDayPicker: () => void;
 }
 
-const PRESETS = [
-  { label: 'Every minute', value: '* * * * *' },
-  { label: 'Every 15 minutes', value: '*/15 * * * *' },
-  { label: 'Hourly', value: '0 * * * *' },
-  { label: 'Every 6 hours', value: '0 */6 * * *' },
-];
-
 export function CronExpressionSection({
   cronExpression,
   onCronChange,
@@ -29,6 +22,13 @@ export function CronExpressionSection({
   onShowDayPicker,
 }: CronExpressionSectionProps) {
   const { t } = useTranslation();
+
+  const presets = [
+    { label: t('jobs.every_minute'), value: '* * * * *' },
+    { label: t('jobs.every_15_minutes'), value: '*/15 * * * *' },
+    { label: t('jobs.hourly'), value: '0 * * * *' },
+    { label: t('jobs.every_6_hours'), value: '0 */6 * * *' },
+  ];
 
   return (
     <div className="mt-6 space-y-3">
@@ -68,7 +68,7 @@ export function CronExpressionSection({
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">{t('jobs.quick_presets')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {PRESETS.map((preset) => (
+            {presets.map((preset) => (
               <button
                 key={preset.value}
                 type="button"

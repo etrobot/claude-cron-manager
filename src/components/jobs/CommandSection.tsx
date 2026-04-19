@@ -2,13 +2,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { AlertCircle, FolderOpen } from 'lucide-react';
+import { AlertCircle, FolderOpen, Eraser } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 interface CommandSectionProps {
   command: string;
   onCommandChange: (value: string) => void;
+  workDir: string;
+  onWorkDirChange: (value: string) => void;
   useClaude: boolean;
   onUseClaude: (value: boolean) => void;
   selectedModel: string;
@@ -22,6 +24,8 @@ interface CommandSectionProps {
 export function CommandSection({
   command,
   onCommandChange,
+  workDir,
+  onWorkDirChange,
   useClaude,
   onUseClaude,
   selectedModel,
@@ -68,47 +72,48 @@ export function CommandSection({
 
         {useClaude && availableModels.length === 0 && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
-            No models configured in settings
+            {t('jobs.no_models')}
           </p>
         )}
       </div>
 
       <div className="flex items-center gap-2">
-        <Input
-          value={command}
-          onChange={(e) => onCommandChange(e.target.value)}
-          placeholder={useClaude ? t('jobs.prompt_placeholder') : t('jobs.command_placeholder')}
-          required
-          className="h-9 flex-1 font-mono"
-        />
         <Button
           type="button"
           variant="outline"
           size="icon"
-          onClick={onBrowseDirectory}
-          className="h-9 w-9 shrink-0"
-          title={t('jobs.browse_directory') || 'Select working directory'}
+          onClick={workDir ? () => onWorkDirChange('') : onBrowseDirectory}
+          className={cn("h-9 w-9 shrink-0", workDir && "border-primary text-primary")}
+          title={workDir ? t('common.clear') : t('jobs.browse_directory')}
         >
-          <FolderOpen className="h-4 w-4" />
+          {workDir ? <Eraser className="h-4 w-4" /> : <FolderOpen className="h-4 w-4" />}
         </Button>
+        <div className="relative flex-1">
+          <Input
+            value={command}
+            onChange={(e) => onCommandChange(e.target.value)}
+            placeholder={useClaude ? t('jobs.prompt_placeholder') : t('jobs.command_placeholder')}
+            required
+            className="h-9 w-full font-mono"
+          />
+        </div>
       </div>
 
       {/* Final Command Preview */}
-      {useClaude && command.trim() && selectedModel ? (
+      {(workDir || command.trim()) && (
         <div className="rounded-lg bg-secondary/50 px-3 py-2">
-          <p className="text-[10px] text-muted-foreground mb-1 font-medium">Command Preview:</p>
+          <p className="text-[10px] text-muted-foreground mb-1 font-medium">{t('jobs.command_preview')}</p>
           <p className="text-xs font-mono text-foreground break-all">
-            export ANTHROPIC_MODEL={selectedModel} && claude --dangerously-skip-permissions "
-            {command.replace(/"/g, '\\"')}"
+            {workDir && `cd ${workDir} && `}
+            {useClaude && selectedModel ? (
+              <>
+                export ANTHROPIC_MODEL={selectedModel} && claude --dangerously-skip-permissions "{command.replace(/"/g, '\\"')}"
+              </>
+            ) : (
+              command
+            )}
           </p>
         </div>
-      ) : (
-        command.trim() && (
-          <div className="rounded-lg bg-secondary/50 px-3 py-2">
-            <p className="text-[10px] text-muted-foreground mb-1 font-medium">Command Preview:</p>
-            <p className="text-xs font-mono text-foreground break-all">{command}</p>
-          </div>
-        )
       )}
 
       {/* Command Validation */}
@@ -119,7 +124,7 @@ export function CommandSection({
               {!isValidCommand && (
                 <p className="flex items-center gap-1.5 text-xs text-destructive">
                   <AlertCircle className="h-3 w-3 shrink-0" />
-                  Command not found
+                  {t('jobs.command_not_found')}
                 </p>
               )}
               {commandWarnings.length > 0 && (

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Cpu, FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ interface ClaudeSettings {
 }
 
 export function McpPage() {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState<ClaudeSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -51,7 +53,7 @@ export function McpPage() {
   const servers = settings?.mcp_servers ?? [];
 
   if (loading) {
-    return <div className="text-center text-muted-foreground">Loading MCP servers...</div>;
+    return <div className="text-center text-muted-foreground">{t('mcp.loading')}</div>;
   }
 
   const filtered = servers.filter(
@@ -64,14 +66,14 @@ export function McpPage() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Input
-          placeholder="Search installed MCP servers..."
+          placeholder={t('mcp.search_placeholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-md"
         />
         <Button onClick={handleOpenClaudeFolder} variant="outline" className="shrink-0">
           <FolderOpen className="w-4 h-4 mr-2" />
-          Open Config Folder
+          {t('mcp.open_config')}
         </Button>
       </div>
 
@@ -104,7 +106,7 @@ export function McpPage() {
                       )}
                     </p>
                   ) : (
-                    <p className="text-muted-foreground italic">No command or URL configured</p>
+                    <p className="text-muted-foreground italic">{t('mcp.no_config')}</p>
                   )}
                 </div>
                 {Object.keys(server.env).length > 0 && (
@@ -127,14 +129,16 @@ export function McpPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Cpu className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">No MCP servers configured</p>
-            <p className="text-sm text-muted-foreground">Click "Open Config Folder" to configure MCP servers</p>
+            <p className="text-muted-foreground">{t('mcp.no_servers')}</p>
+            <p className="text-sm text-muted-foreground">{t('mcp.config_hint')}</p>
           </CardContent>
         </Card>
       )}
 
       {filtered.length === 0 && search && (
-        <p className="text-muted-foreground text-sm">No MCP servers match "{search}"</p>
+        <p className="text-muted-foreground text-sm">
+          {t('mcp.no_match', { search })}
+        </p>
       )}
     </div>
   );

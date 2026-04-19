@@ -1,6 +1,7 @@
 import { Moon, Sun, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useView } from "@/App";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -10,15 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { jobsApi } from "@/api";
 
-const pageTitles: Record<string, string> = {
-  "/": "Dashboard",
-  "/jobs": "Cron Jobs",
-  "/skills": "Skills",
-  "/mcp": "MCP Servers",
-  "/settings": "Settings",
-};
-
 export function Header() {
+  const { t } = useTranslation();
   const location = useLocation();
   const { selection, setSelection } = useView();
   const [showSelector, setShowSelector] = useState(false);
@@ -49,9 +43,17 @@ export function Header() {
     root.classList.toggle("dark");
   };
 
-  const pageTitle = pageTitles[location.pathname] || pageTitles["/"];
+  const getPageTitle = () => {
+    const path = location.pathname;
+    if (path === "/") return t("nav.dashboard");
+    if (path === "/jobs") return t("nav.jobs");
+    if (path === "/skills") return t("nav.skills");
+    if (path === "/mcp") return t("nav.mcp");
+    if (path === "/settings") return t("nav.settings");
+    return t("nav.dashboard");
+  };
 
-  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const weekdays = t("calendar.weekdays", { returnObjects: true }) as string[];
 
   // Extract days from cron expressions
   const getDaysWithJobs = (): Set<number> => {
@@ -97,7 +99,7 @@ export function Header() {
   return (
     <header className="flex h-[46px] shrink-0 items-center justify-between border-b border-[hsl(var(--border))] bg-background px-4 relative">
       <div className="flex items-center gap-6">
-        <h1 className="text-[15px] font-semibold shrink-0">{pageTitle}</h1>
+        <h1 className="text-[15px] font-semibold shrink-0">{getPageTitle()}</h1>
 
         {location.pathname === "/" && (
           <div className="flex items-center gap-4">
@@ -105,7 +107,7 @@ export function Header() {
             <div className="flex items-center gap-1 border rounded-md p-0.5 bg-muted/20">
               {weekdays.map((day, idx) => (
                 <button
-                  key={day}
+                  key={idx}
                   onClick={() => {
                     setSelection({ type: "weekday", value: idx });
                     setShowSelector(false);
@@ -136,9 +138,9 @@ export function Header() {
                 <Calendar className="h-3 w-3" />
                 {selection.type === "monthday"
                   ? selection.value > 0
-                    ? `Day ${selection.value}`
-                    : `Last ${Math.abs(selection.value)}`
-                  : "Monthly"}
+                    ? t("calendar.day", { value: selection.value })
+                    : t("calendar.last", { value: Math.abs(selection.value) })
+                  : t("calendar.monthly")}
               </button>
             </div>
           </div>
@@ -149,7 +151,7 @@ export function Header() {
         <button
           onClick={toggleTheme}
           className="focus-ring inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
-          title="Toggle Theme"
+          title={t("common.toggle_theme")}
         >
           <Moon className="h-[14px] w-[14px] dark:hidden" />
           <Sun className="h-[14px] w-[14px] hidden dark:block" />
@@ -160,7 +162,7 @@ export function Header() {
       <Dialog open={showSelector} onOpenChange={setShowSelector}>
         <DialogContent className="sm:max-w-[380px]">
           <DialogHeader>
-            <DialogTitle className="text-base">Select Day of Month</DialogTitle>
+            <DialogTitle className="text-base">{t("calendar.select_day")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-3">
             {/* Calendar Preview */}
@@ -169,9 +171,9 @@ export function Header() {
                 Visual Demo
               </div>
               <div className="grid grid-cols-7 gap-0.5">
-                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
+                {(t("calendar.weekdays", { returnObjects: true }) as string[]).map((day, idx) => (
                   <div key={idx} className="text-center text-[10px] font-medium text-muted-foreground py-0.5">
-                    {day}
+                    {day.charAt(0)}
                   </div>
                 ))}
                 {(() => {
@@ -211,7 +213,7 @@ export function Header() {
 
             {/* Manual Input */}
             <div className="space-y-1.5">
-              <Label htmlFor="dayOfMonth" className="text-xs">Day of Month (1-31)</Label>
+              <Label htmlFor="dayOfMonth" className="text-xs">{t("calendar.day_of_month")}</Label>
               <div className="flex items-center gap-1">
                 <Button
                   type="button"
@@ -275,7 +277,7 @@ export function Header() {
               onClick={() => setShowSelector(false)}
               size="sm"
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="button"
@@ -285,7 +287,7 @@ export function Header() {
               }}
               size="sm"
             >
-              Apply
+              {t("common.apply")}
             </Button>
           </DialogFooter>
         </DialogContent>

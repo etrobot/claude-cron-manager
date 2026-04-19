@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { JobOccurrence } from '@/api';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -13,6 +14,7 @@ interface GanttChartProps {
 }
 
 export function GanttChart({ occurrences, startTime, endTime, loading, onTimeClick, onJobClick }: GanttChartProps) {
+  const { t } = useTranslation();
   const duration = endTime - startTime;
 
   const jobs = useMemo(() => {
@@ -29,7 +31,7 @@ export function GanttChart({ occurrences, startTime, endTime, loading, onTimeCli
   const hours = Array.from({ length: 25 }, (_, i) => i);
 
   if (loading) {
-    return <div className="flex h-full items-center justify-center text-muted-foreground">Loading chart...</div>;
+    return <div className="flex h-full items-center justify-center text-muted-foreground">{t('chart.loading')}</div>;
   }
 
   return (
@@ -116,13 +118,13 @@ export function GanttChart({ occurrences, startTime, endTime, loading, onTimeCli
                     }}
                   >
                     <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-popover text-popover-foreground text-[9px] px-1.5 py-0.5 rounded shadow-sm opacity-0 group-hover/cell:opacity-100 pointer-events-none whitespace-nowrap z-20 border">
-                      New at {hour.toString().padStart(2, '0')}:XX
+                      {t('chart.new_at', { time: `${hour.toString().padStart(2, '0')}:XX` })}
                     </div>
                   </div>
                 ))}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40 group-hover:opacity-0 transition-opacity">
                   <span className="text-[10px] text-primary font-medium bg-primary/5 px-2 py-0.5 rounded border border-primary/10">
-                    + Click grid cell to schedule
+                    {t('chart.click_to_schedule')}
                   </span>
                 </div>
               </div>
@@ -130,8 +132,8 @@ export function GanttChart({ occurrences, startTime, endTime, loading, onTimeCli
 
             {jobs.length === 0 && (
               <div className="flex-1 flex flex-col items-center justify-center p-12 text-muted-foreground bg-muted/5 border-dashed border-2 m-4 rounded-lg">
-                <p className="text-sm">No occurrences found for this day.</p>
-                <p className="text-xs opacity-60 mt-1">Click the timeline row above to schedule your first job.</p>
+                <p className="text-sm">{t('chart.no_occurrences')}</p>
+                <p className="text-xs opacity-60 mt-1">{t('chart.click_hint')}</p>
               </div>
             )}
           </div>

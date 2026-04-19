@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Job } from '@/api';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -10,6 +11,8 @@ interface JobListProps {
 }
 
 export function JobList({ jobs, onRefresh }: JobListProps) {
+  const { t } = useTranslation();
+
   const handleToggle = async (id: number) => {
     try {
       const { jobsApi } = await import('@/api');
@@ -21,7 +24,7 @@ export function JobList({ jobs, onRefresh }: JobListProps) {
   };
 
   const handleDelete = async (id: number) => {
-    if (confirm('Are you sure you want to delete this job?')) {
+    if (confirm(t('jobs.confirm_delete'))) {
       try {
         const { jobsApi } = await import('@/api');
         await jobsApi.deleteJob(id);
@@ -35,7 +38,7 @@ export function JobList({ jobs, onRefresh }: JobListProps) {
   if (jobs.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground">No jobs yet. Create your first job!</p>
+        <p className="text-muted-foreground">{t('jobs.no_jobs')}</p>
       </div>
     );
   }
@@ -47,11 +50,12 @@ export function JobList({ jobs, onRefresh }: JobListProps) {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-3">
-                <h3 className="font-semibold text-foreground">{job.name}</h3>
                 <Switch
                   checked={job.is_enabled}
                   onCheckedChange={() => handleToggle(job.id)}
                 />
+                <h3 className="font-semibold text-foreground">{job.name}</h3>
+
               </div>
               <p className="text-sm text-muted-foreground mt-1">{job.description}</p>
               <div className="flex items-center gap-4 mt-2 text-sm">
@@ -61,7 +65,7 @@ export function JobList({ jobs, onRefresh }: JobListProps) {
                 {job.next_run && (
                   <span className="text-muted-foreground flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    Next: {job.next_run}
+                    {t('common.next_run_prefix', { defaultValue: 'Next: ' })}{job.next_run}
                   </span>
                 )}
               </div>
@@ -86,6 +90,7 @@ export function JobList({ jobs, onRefresh }: JobListProps) {
                 variant="ghost"
                 size="icon"
                 onClick={() => handleDelete(job.id)}
+                title={t('common.delete')}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

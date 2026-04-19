@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Target, FolderOpen } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ interface LocalSkill {
 }
 
 export function SkillsPage() {
+  const { t } = useTranslation();
   const [skills, setSkills] = useState<LocalSkill[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -57,19 +59,19 @@ export function SkillsPage() {
     <div className="space-y-4">
       <div className="flex items-center gap-2 justify-between">
         <Input
-          placeholder="Search installed skills..."
+          placeholder={t('skills.search_placeholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-md"
         />
         <Button onClick={handleOpenSkillsFolder} variant="outline" className="shrink-0">
           <FolderOpen className="w-4 h-4 mr-2" />
-          Open Skills Folder
+          {t('skills.open_folder')}
         </Button>
       </div>
 
       {loading ? (
-        <div className="text-center text-muted-foreground">Loading skills...</div>
+        <div className="text-center text-muted-foreground">{t('skills.loading')}</div>
       ) : (
         <>
           {filtered.length > 0 && (
@@ -95,14 +97,16 @@ export function SkillsPage() {
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-12">
                 <Target className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">No skills installed</p>
-                <p className="text-sm text-muted-foreground">Click "Open Skills Folder" to add skills</p>
+                <p className="text-muted-foreground">{t('skills.no_skills')}</p>
+                <p className="text-sm text-muted-foreground">{t('skills.add_hint')}</p>
               </CardContent>
             </Card>
           )}
 
           {filtered.length === 0 && search && (
-            <p className="text-muted-foreground text-sm">No skills match "{search}"</p>
+            <p className="text-muted-foreground text-sm">
+              {t('skills.no_match', { search })}
+            </p>
           )}
         </>
       )}
