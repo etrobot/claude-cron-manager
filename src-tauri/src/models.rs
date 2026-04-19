@@ -54,6 +54,17 @@ pub struct JobOccurrence {
     pub is_enabled: bool,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct JobLog {
+    pub id: i64,
+    pub job_id: i64,
+    pub status: String, // "running" | "success" | "failed"
+    pub exit_code: Option<i64>,
+    pub output: String,
+    pub started_at: String,
+    pub finished_at: Option<String>,
+}
+
 fn default_true() -> bool {
     true
 }

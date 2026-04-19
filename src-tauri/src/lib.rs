@@ -36,6 +36,8 @@ pub fn run() {
             commands::jobs::get_job,
             commands::jobs::get_job_occurrences,
             commands::jobs::validate_command,
+            commands::jobs::run_job,
+            commands::jobs::get_last_job_log,
             commands::cron_expr::validate_cron,
             commands::cron_expr::get_next_runs,
             commands::settings::get_settings,

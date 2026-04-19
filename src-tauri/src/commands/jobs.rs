@@ -5,7 +5,9 @@ use tauri::State;
 
 use crate::db::DbState;
 use crate::error::AppError;
-use crate::models::{CreateJobRequest, Job, JobOccurrence, UpdateJobRequest};
+use crate::models::{CreateJobRequest, Job, JobLog, JobOccurrence, UpdateJobRequest};
+use std::process::Command;
+use std::io::{Read};
 
 #[derive(Serialize)]
 pub struct CommandValidation {
@@ -356,4 +358,87 @@ pub fn get_job(id: i64, db: State<DbState>) -> Result<Job, AppError> {
     }).map_err(|_| AppError::NotFound(format!("Job {} not found", id)))?;
 
     Ok(job)
+}
+
+#[tauri::command]
+pub async fn run_job(id: i64, db: State<'_, DbState>) -> Result<JobLog, AppError> {
+    let (name, command_str) = {
+        let conn = db.0.lock().map_err(|e| AppError::Internal(e.to_string()))?;
+        let mut stmt = conn.prepare("SELECT name, command FROM jobs WHERE id = ?1")?;
+        stmt.query_row([id], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
+    };
+
+    // 1. Create initial log entry
+    let log_id = {
+        let conn = db.0.lock().map_err(|e| AppError::Internal(e.to_string()))?;
+        conn.execute(
+            "INSERT INTO job_logs (job_id, status, started_at) VALUES (?1, 'running', datetime('now'))",
+            rusqlite::params![id],
+        )?;
+        conn.last_insert_rowid()
+    };
+
+    // 2. Execute command
+    let output = if cfg!(target_os = "windows") {
+        Command::new("cmd").args(["/C", &command_str]).output()
+    } else {
+        Command::new("sh").args(["-c", &command_str]).output()
+    };
+
+    let (status, exit_code, combined_output) = match output {
+        Ok(o) => {
+            let stdout = String::from_utf8_lossy(&o.stdout).to_string();
+            let stderr = String::from_utf8_lossy(&o.stderr).to_string();
+            let combined = format!("{}{}", stdout, stderr);
+            let status = if o.status.success() { "success" } else { "failed" };
+            (status, o.status.code(), combined)
+        }
+        Err(e) => ("failed", None, format!("Error executing command: {}", e)),
+    };
+
+    // 3. Update log entry
+    {
+        let conn = db.0.lock().map_err(|e| AppError::Internal(e.to_string()))?;
+        conn.execute(
+            "UPDATE job_logs SET status = ?1, exit_code = ?2, output = ?3, finished_at = datetime('now') WHERE id = ?4",
+            rusqlite::params![status, exit_code, combined_output, log_id],
+        )?;
+    }
+
+    Ok(JobLog {
+        id: log_id,
+        job_id: id,
+        status: status.to_string(),
+        exit_code: exit_code.map(|c| c as i64),
+        output: combined_output,
+        started_at: "".to_string(), // Simplified for now
+        finished_at: Some("".to_string()),
+    })
+}
+
+#[tauri::command]
+pub fn get_last_job_log(id: i64, db: State<DbState>) -> Result<Option<JobLog>, AppError> {
+    let conn = db.0.lock().map_err(|e| AppError::Internal(e.to_string()))?;
+    let mut stmt = conn.prepare(
+        "SELECT id, job_id, status, exit_code, output, started_at, finished_at 
+         FROM job_logs WHERE job_id = ?1 ORDER BY started_at DESC LIMIT 1"
+    )?;
+
+    let log = stmt.query_row([id], |row| {
+        Ok(JobLog {
+            id: row.get(0)?,
+            job_id: row.get(1)?,
+            status: row.get(2)?,
+            exit_code: row.get(3)?,
+            output: row.get(4)?,
+            started_at: row.get(5)?,
+            finished_at: row.get(6)?,
+        })
+    });
+
+    match log {
+        Ok(l) => Ok(Some(l)),
+        Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+        Err(e) => Err(AppError::Database(e)),
+    }
 }

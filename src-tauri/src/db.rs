@@ -37,6 +37,20 @@ pub fn init_db(db_path: &PathBuf) -> Result<Connection, AppError> {
                 value TEXT NOT NULL
             );"
         ),
+        M::up(
+            "CREATE TABLE IF NOT EXISTS job_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                job_id INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'running',
+                exit_code INTEGER,
+                output TEXT NOT NULL DEFAULT '',
+                started_at TEXT NOT NULL DEFAULT (datetime('now')),
+                finished_at TEXT,
+                FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS idx_job_logs_job_id ON job_logs(job_id);
+            CREATE INDEX IF NOT EXISTS idx_job_logs_started_at ON job_logs(started_at DESC);"
+        ),
     ]);
 
     migrations.to_latest(&mut conn).map_err(|e| {

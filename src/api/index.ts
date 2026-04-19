@@ -39,6 +39,16 @@ export interface JobOccurrence {
   is_enabled: boolean;
 }
 
+export interface JobLog {
+  id: number;
+  job_id: number;
+  status: 'running' | 'success' | 'failed';
+  exit_code?: number;
+  output: string;
+  started_at: string;
+  finished_at?: string;
+}
+
 export interface CreateJobRequest {
   name: string;
   cron_expression: string;
@@ -127,6 +137,14 @@ export const jobsApi = {
 
   getNextRuns: async (expression: string, count: number = 5): Promise<NextRun[]> => {
     return await safeInvoke<NextRun[]>('get_next_runs', { expression, count });
+  },
+
+  runJob: async (id: number): Promise<JobLog> => {
+    return await safeInvoke<JobLog>('run_job', { id });
+  },
+
+  getLastJobLog: async (id: number): Promise<JobLog | null> => {
+    return await safeInvoke<JobLog | null>('get_last_job_log', { id });
   },
 };
 
