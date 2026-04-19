@@ -4,21 +4,8 @@ import { Cpu, FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { invoke } from "@tauri-apps/api/core";
-
-interface McpServer {
-  name: string;
-  type?: string;
-  url?: string;
-  command?: string;
-  args?: string[];
-  description?: string;
-  env: Record<string, string>;
-}
-
-interface ClaudeSettings {
-  mcp_servers?: McpServer[];
-}
+import { skillsApi } from "@/api";
+import type { ClaudeSettings, McpServer } from "@/api";
 
 export function McpPage() {
   const { t } = useTranslation();
@@ -28,7 +15,7 @@ export function McpPage() {
 
   const loadSettings = async () => {
     try {
-      const result = await invoke<ClaudeSettings>("get_claude_settings");
+      const result = await skillsApi.getClaudeSettings();
       setSettings(result);
     } catch (error) {
       console.error("Failed to load settings:", error);
@@ -39,7 +26,7 @@ export function McpPage() {
 
   const handleOpenClaudeFolder = async () => {
     try {
-      await invoke("open_claude_folder");
+      await skillsApi.openClaudeFolder();
     } catch (error) {
       console.error("Failed to open Claude folder:", error);
     }

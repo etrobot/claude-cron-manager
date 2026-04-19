@@ -1,168 +1,76 @@
-import { invoke } from '@tauri-apps/api/core';
 import { useState, useEffect } from 'react';
+import {
+  TauriJobsApi,
+  TauriSettingsApi,
+  TauriTerminalApi,
+  TauriSkillsApi,
+} from './tauri';
+import {
+  NodeJobsApi,
+  NodeSettingsApi,
+  NodeTerminalApi,
+  NodeSkillsApi,
+} from './node';
+import type { IJobsApi, ISettingsApi, ITerminalApi, ISkillsApi } from './interface';
+import type { Job, JobOccurrence, Settings } from './types';
+
+// Re-export all types
+export * from './types';
+export * from './interface';
 
 // Check if we're running in Tauri environment
 // Tauri v2 uses window.__TAURI_INTERNALS__
-const isTauri = typeof window !== 'undefined' && (
-  '__TAURI__' in window || 
+export const isTauri = typeof window !== 'undefined' && (
+  '__TAURI__' in window ||
   '__TAURI_INTERNALS__' in window ||
   '__TAURI_INVOKE__' in window
 );
 
-// Safe invoke wrapper that handles non-Tauri environments
-async function safeInvoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
-  try {
-    return await invoke<T>(command, args);
-  } catch (error) {
-    console.error('Tauri invoke failed:', { command, args, error });
-    throw error;
-  }
-}
+console.log('[API] Environment:', isTauri ? 'Tauri' : 'Node Server');
 
-export interface Job {
-  id: number;
-  name: string;
-  cron_expression: string;
-  command: string;
-  description: string;
-  is_enabled: boolean;
-  tags: string[];
-  created_at: string;
-  updated_at: string;
-  next_run?: string;
-}
+// Create API instances based on environment
+const jobsApiInstance: IJobsApi = isTauri ? new TauriJobsApi() : new NodeJobsApi();
+const settingsApiInstance: ISettingsApi = isTauri ? new TauriSettingsApi() : new NodeSettingsApi();
+const terminalApiInstance: ITerminalApi = isTauri ? new TauriTerminalApi() : new NodeTerminalApi();
+const skillsApiInstance: ISkillsApi = isTauri ? new TauriSkillsApi() : new NodeSkillsApi();
 
-export interface JobOccurrence {
-  job_id: number;
-  job_name: string;
-  occurrence_timestamp: number;
-  is_enabled: boolean;
-}
-
-export interface JobLog {
-  id: number;
-  job_id: number;
-  status: 'running' | 'success' | 'failed';
-  exit_code?: number;
-  output: string;
-  started_at: string;
-  finished_at?: string;
-}
-
-export interface CreateJobRequest {
-  name: string;
-  cron_expression: string;
-  command: string;
-  description?: string;
-  is_enabled?: boolean;
-  tags?: string[];
-}
-
-export interface UpdateJobRequest {
-  name?: string;
-  cron_expression?: string;
-  command?: string;
-  description?: string;
-  is_enabled?: boolean;
-  tags?: string[];
-}
-
-export interface Settings {
-  env: {
-    ENABLE_TOOL_SEARCH?: string;
-    ANTHROPIC_BASE_URL?: string;
-    ANTHROPIC_AUTH_TOKEN?: string;
-    CLAUDE_CODE_ATTRIBUTION_HEADER?: string;
-    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC?: string;
-    CLAUDE_CODE_DISABLE_TERMINAL_TITLE?: string;
-    ANTHROPIC_MODEL?: string;
-    ANTHROPIC_DEFAULT_HAIKU_MODEL?: string;
-    ANTHROPIC_DEFAULT_SONNET_MODEL?: string;
-    ANTHROPIC_DEFAULT_OPUS_MODEL?: string;
-    [key: string]: string | undefined;
-  };
-  skipDangerousModePermissionPrompt?: boolean;
-}
-
-export interface NextRun {
-  datetime: string;
-  relative: string;
-}
-
-export interface CommandValidation {
-  executable_found: boolean;
-  executable_path?: string;
-  warnings: string[];
-}
-
+// Export API objects with the same interface as before (for backward compatibility)
 export const jobsApi = {
-  listJobs: async (): Promise<Job[]> => {
-    return await safeInvoke<Job[]>('list_jobs');
-  },
-
-  createJob: async (job: CreateJobRequest): Promise<Job> => {
-    return await safeInvoke<Job>('create_job', { job });
-  },
-
-  updateJob: async (id: number, job: UpdateJobRequest): Promise<Job> => {
-    return await safeInvoke<Job>('update_job', { id, job });
-  },
-
-  deleteJob: async (id: number): Promise<void> => {
-    return await safeInvoke<void>('delete_job', { id });
-  },
-
-  toggleJob: async (id: number): Promise<Job> => {
-    return await safeInvoke<Job>('toggle_job', { id });
-  },
-
-  getJob: async (id: number): Promise<Job> => {
-    return await safeInvoke<Job>('get_job', { id });
-  },
-
-  getJobOccurrences: async (startTimestamp: number, endTimestamp: number): Promise<JobOccurrence[]> => {
-    return await safeInvoke<JobOccurrence[]>('get_job_occurrences', {
-      startTimestamp,
-      endTimestamp,
-    });
-  },
-
-  validateCommand: async (command: string): Promise<CommandValidation> => {
-    return await safeInvoke<CommandValidation>('validate_command', { command });
-  },
-
-  validateCron: async (expression: string): Promise<boolean> => {
-    return await safeInvoke<boolean>('validate_cron', { expression });
-  },
-
-  getNextRuns: async (expression: string, count: number = 5): Promise<NextRun[]> => {
-    return await safeInvoke<NextRun[]>('get_next_runs', { expression, count });
-  },
-
-  runJob: async (id: number): Promise<JobLog> => {
-    return await safeInvoke<JobLog>('run_job', { id });
-  },
-
-  getLastJobLog: async (id: number): Promise<JobLog | null> => {
-    return await safeInvoke<JobLog | null>('get_last_job_log', { id });
-  },
+  listJobs: (...args: Parameters<IJobsApi['listJobs']>) => jobsApiInstance.listJobs(...args),
+  createJob: (...args: Parameters<IJobsApi['createJob']>) => jobsApiInstance.createJob(...args),
+  updateJob: (...args: Parameters<IJobsApi['updateJob']>) => jobsApiInstance.updateJob(...args),
+  deleteJob: (...args: Parameters<IJobsApi['deleteJob']>) => jobsApiInstance.deleteJob(...args),
+  toggleJob: (...args: Parameters<IJobsApi['toggleJob']>) => jobsApiInstance.toggleJob(...args),
+  getJob: (...args: Parameters<IJobsApi['getJob']>) => jobsApiInstance.getJob(...args),
+  getJobOccurrences: (...args: Parameters<IJobsApi['getJobOccurrences']>) => jobsApiInstance.getJobOccurrences(...args),
+  validateCommand: (...args: Parameters<IJobsApi['validateCommand']>) => jobsApiInstance.validateCommand(...args),
+  validateCron: (...args: Parameters<IJobsApi['validateCron']>) => jobsApiInstance.validateCron(...args),
+  getNextRuns: (...args: Parameters<IJobsApi['getNextRuns']>) => jobsApiInstance.getNextRuns(...args),
+  runJob: (...args: Parameters<IJobsApi['runJob']>) => jobsApiInstance.runJob(...args),
+  getLastJobLog: (...args: Parameters<IJobsApi['getLastJobLog']>) => jobsApiInstance.getLastJobLog(...args),
 };
 
 export const settingsApi = {
-  getSettings: async (): Promise<Settings> => {
-    return await safeInvoke<Settings>('get_settings');
-  },
-
-  updateSettings: async (settings: Settings): Promise<void> => {
-    return await safeInvoke<void>('update_settings', { settings });
-  },
+  getSettings: (...args: Parameters<ISettingsApi['getSettings']>) => settingsApiInstance.getSettings(...args),
+  updateSettings: (...args: Parameters<ISettingsApi['updateSettings']>) => settingsApiInstance.updateSettings(...args),
 };
 
 export const terminalApi = {
-  openTerminal: async (settingsPath: string): Promise<void> => {
-    return await safeInvoke<void>('open_terminal', { settingsPath });
-  },
+  openTerminal: (...args: Parameters<ITerminalApi['openTerminal']>) => terminalApiInstance.openTerminal(...args),
 };
+
+export const skillsApi = {
+  listLocalSkills: (...args: Parameters<ISkillsApi['listLocalSkills']>) => skillsApiInstance.listLocalSkills(...args),
+  getClaudeSettings: (...args: Parameters<ISkillsApi['getClaudeSettings']>) => skillsApiInstance.getClaudeSettings(...args),
+  getMcpConfigPath: (...args: Parameters<ISkillsApi['getMcpConfigPath']>) => skillsApiInstance.getMcpConfigPath(...args),
+  uninstallMcpTemplate: (...args: Parameters<ISkillsApi['uninstallMcpTemplate']>) => skillsApiInstance.uninstallMcpTemplate(...args),
+  updateMcpEnv: (...args: Parameters<ISkillsApi['updateMcpEnv']>) => skillsApiInstance.updateMcpEnv(...args),
+  openSkillsFolder: (...args: Parameters<ISkillsApi['openSkillsFolder']>) => skillsApiInstance.openSkillsFolder(...args),
+  openClaudeFolder: (...args: Parameters<ISkillsApi['openClaudeFolder']>) => skillsApiInstance.openClaudeFolder(...args),
+};
+
+// Also export raw instances for advanced use
+export { jobsApiInstance, settingsApiInstance, terminalApiInstance, skillsApiInstance };
 
 export const useJobs = () => {
   const [jobs, setJobs] = useState<Job[]>([]);

@@ -4,20 +4,8 @@ import { Target, FolderOpen } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { invoke } from "@tauri-apps/api/core";
-
-interface LocalSkill {
-  name: string;
-  path: string;
-  description?: string;
-  marketplace?: {
-    downloads?: number;
-    source_id?: string;
-    source_name?: string;
-    author?: string;
-  };
-  content?: string;
-}
+import { skillsApi } from "@/api";
+import type { LocalSkill } from "@/api";
 
 export function SkillsPage() {
   const { t } = useTranslation();
@@ -27,7 +15,7 @@ export function SkillsPage() {
 
   const loadSkills = async () => {
     try {
-      const result = await invoke<LocalSkill[]>("list_local_skills");
+      const result = await skillsApi.listLocalSkills();
       setSkills(result);
     } catch (error) {
       console.error("Failed to load skills:", error);
@@ -38,7 +26,7 @@ export function SkillsPage() {
 
   const handleOpenSkillsFolder = async () => {
     try {
-      await invoke("open_skills_folder");
+      await skillsApi.openSkillsFolder();
     } catch (error) {
       console.error("Failed to open skills folder:", error);
     }
