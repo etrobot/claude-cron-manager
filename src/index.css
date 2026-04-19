@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Lovstudio Warm Academic Theme - Light Mode */
+    --radius: 1rem;
+
+    /* #F9F9F7 暖米色 (Warm Beige) */
+    --background: 40 20% 97%;
+    /* #181818 炭灰色 (Charcoal) */
+    --foreground: 220 20% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 10%;
+
+    /* #CC785C 陶土色 (Terracotta) - Primary accent */
+    --primary: 15 60% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    /* #F0EEE6 浅灰 (Light Gray) - Secondary */
+    --secondary: 40 15% 94%;
+    --secondary-foreground: 220 20% 10%;
+
+    /* #E8E6DC Muted background */
+    --muted: 40 10% 92%;
+    /* #87867F Muted foreground */
+    --muted-foreground: 220 10% 46%;
+
+    --accent: 40 15% 94%;
+    --accent-foreground: 220 20% 10%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* #E8E6DC Border/Input */
+    --border: 40 10% 92%;
+    --input: 40 10% 92%;
+    --ring: 15 60% 58%;
+
+    --success: 152 69% 31%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --sidebar-bg: 40 20% 97%;
+    --sidebar-fg: 220 10% 46%;
+    --sidebar-fg-active: 220 20% 10%;
+    --sidebar-accent: 15 60% 58%;
+    --sidebar-border: 40 10% 92%;
+    --sidebar-hover: 40 15% 94%;
+  }
+
+  .dark {
+    --background: 222 20% 9%;
+    --foreground: 220 14% 90%;
+    --card: 222 18% 12%;
+    --card-foreground: 220 14% 90%;
+    --popover: 222 18% 12%;
+    --popover-foreground: 220 14% 90%;
+    --primary: 215 80% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 16% 16%;
+    --secondary-foreground: 220 14% 90%;
+    --muted: 222 16% 16%;
+    --muted-foreground: 220 10% 52%;
+    --accent: 215 30% 18%;
+    --accent-foreground: 215 80% 65%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 14% 18%;
+    --input: 222 14% 18%;
+    --ring: 215 80% 55%;
+    --success: 152 69% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --sidebar-bg: 222 24% 8%;
+    --sidebar-fg: 220 14% 55%;
+    --sidebar-fg-active: 0 0% 92%;
+    --sidebar-border: 222 18% 14%;
+    --sidebar-hover: 222 18% 12%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
