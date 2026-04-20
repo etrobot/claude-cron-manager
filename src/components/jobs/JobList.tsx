@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { Trash2, Play, Clock, CheckCircle2, XCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { jobsApi, JobLog } from '@/api';
-import { cn } from '@/lib/utils';
+import { cn, formatRelativeTime, describeCronExpression } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 import { toast } from 'sonner';
 
@@ -16,7 +16,7 @@ interface JobListProps {
 }
 
 export function JobList({ jobs, onRefresh }: JobListProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [lastLogs, setLastLogs] = useState<Record<number, JobLog | null>>({});
   const [expandedLogs, setExpandedLogs] = useState<Record<number, boolean>>({});
   const [runningJobs, setRunningJobs] = useState<Record<number, boolean>>({});
@@ -121,10 +121,17 @@ export function JobList({ jobs, onRefresh }: JobListProps) {
                 <span className="font-mono bg-muted px-2 py-1 rounded">
                   {job.cron_expression}
                 </span>
+                <span className="text-xs text-muted-foreground">
+                  {describeCronExpression(job.cron_expression, i18n.language === 'zh' ? 'zh' : 'en')}
+                </span>
                 {job.next_run && (
                   <span className="text-muted-foreground flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    {t('common.next_run_prefix', { defaultValue: 'Next: ' })}{job.next_run}
+                    {t('common.next_run_prefix', { defaultValue: 'Next: ' })}
+                    {job.next_run}
+                    <span className="text-xs text-muted-foreground/70">
+                      ({formatRelativeTime(job.next_run, i18n.language === 'zh' ? 'zh' : 'en')})
+                    </span>
                   </span>
                 )}
               </div>
@@ -195,6 +202,9 @@ export function JobList({ jobs, onRefresh }: JobListProps) {
               <div className="flex justify-between items-center mb-2">
                 <span className="text-xs font-medium text-muted-foreground">
                   Last Execution: {lastLogs[job.id]?.started_at}
+                  <span className="text-muted-foreground/70 ml-1">
+                    ({formatRelativeTime(lastLogs[job.id]!.started_at, i18n.language === 'zh' ? 'zh' : 'en')})
+                  </span>
                 </span>
                 {lastLogs[job.id]?.exit_code !== undefined && (
                   <span className="text-xs text-muted-foreground">

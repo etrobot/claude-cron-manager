@@ -30,6 +30,8 @@ router.get('/', async (req, res) => {
     `);
 
     const now = new Date();
+    const CronParser = await import('cron-parser');
+
     const jobs = rows.map(row => {
       const job = {
         ...row,
@@ -37,11 +39,15 @@ router.get('/', async (req, res) => {
         is_enabled: Boolean(row.is_enabled),
       };
 
-      // Calculate next run
+      // Calculate next run using cron-parser
       if (job.is_enabled && cron.validate(job.cron_expression)) {
-        const schedule = cron.schedule(job.cron_expression, () => {}, { scheduled: false });
-        const next = schedule.nextDate();
-        job.next_run = next ? next.format('MM-DD HH:mm') : undefined;
+        try {
+          const interval = CronParser.parseExpression(job.cron_expression);
+          const next = interval.next();
+          job.next_run = next.toDate().toISOString().replace('T', ' ').slice(0, 16);
+        } catch (e) {
+          // Ignore parsing errors
+        }
       }
 
       return job;
@@ -233,6 +239,7 @@ router.get('/occurrences', async (req, res) => {
     const { startTimestamp, endTimestamp } = req.query;
     const start = new Date(parseInt(startTimestamp) * 1000);
     const end = new Date(parseInt(endTimestamp) * 1000);
+    const CronParser = await import('cron-parser');
 
     const jobs = await all('SELECT id, name, cron_expression, is_enabled FROM jobs WHERE is_enabled = 1');
     const occurrences = [];
@@ -240,19 +247,23 @@ router.get('/occurrences', async (req, res) => {
     for (const job of jobs) {
       if (!cron.validate(job.cron_expression)) continue;
 
-      const schedule = cron.schedule(job.cron_expression, () => {}, { scheduled: false });
-      let next = schedule.nextDate();
+      try {
+        const interval = CronParser.parseExpression(job.cron_expression);
+        let next = interval.next();
 
-      while (next && next.toDate() <= end) {
-        if (next.toDate() >= start) {
-          occurrences.push({
-            job_id: job.id,
-            job_name: job.name,
-            occurrence_timestamp: Math.floor(next.toDate().getTime() / 1000),
-            is_enabled: true,
-          });
+        while (next && next.toDate() <= end) {
+          if (next.toDate() >= start) {
+            occurrences.push({
+              job_id: job.id,
+              job_name: job.name,
+              occurrence_timestamp: Math.floor(next.toDate().getTime() / 1000),
+              is_enabled: true,
+            });
+          }
+          next = interval.next();
         }
-        next = schedule.nextDate(next);
+      } catch (e) {
+        // Skip jobs with invalid cron expressions
       }
     }
 
@@ -302,18 +313,19 @@ router.post('/validate-cron', (req, res) => {
 });
 
 // Get next runs
-router.post('/next-runs', (req, res) => {
+router.post('/next-runs', async (req, res) => {
   try {
     const { expression, count = 5 } = req.body;
+    const CronParser = await import('cron-parser');
 
     if (!cron.validate(expression)) {
       return res.status(400).json({ error: 'Invalid cron expression' });
     }
 
-    const schedule = cron.schedule(expression, () => {}, { scheduled: false });
+    const interval = CronParser.parseExpression(expression);
     const runs = [];
     const now = new Date();
-    let next = schedule.nextDate();
+    let next = interval.next();
 
     for (let i = 0; i < count && next; i++) {
       const nextDate = next.toDate();
@@ -325,7 +337,7 @@ router.post('/next-runs', (req, res) => {
         relative: hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`,
       });
 
-      next = schedule.nextDate(next);
+      next = interval.next();
     }
 
     res.json(runs);
