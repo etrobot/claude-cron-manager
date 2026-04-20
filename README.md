@@ -1,7 +1,7 @@
-# Tauri + React + Typescript
+# CODEPLAN - CRON + CLAUDE CODE
 
-This template should help get you started developing with Tauri, React and Typescript in Vite.
+<img width="2800" height="1800" alt="image" src="https://github.com/user-attachments/assets/a535a815-1e9d-44fd-98fe-615c7e7bdb5a" />
 
-## Recommended IDE Setup
+<img width="2800" height="1800" alt="image" src="https://github.com/user-attachments/assets/cb0d788c-638d-4175-8de4-cbae6b825fc0" />
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+<img width="2800" height="1800" alt="image" src="https://github.com/user-attachments/assets/1b4e8526-a2a0-4f02-9c78-5b6027424523" />
